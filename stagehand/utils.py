@@ -111,7 +111,7 @@ def format_simplified_tree(node: AccessibilityNode, level: int = 0) -> str:
     return result
 
 
-async def draw_observe_overlay(page: StagehandPage, elements: list[dict]):
+async def draw_observe_overlay(page: "StagehandPage", elements: list[dict]):
     """
     Draw an overlay on the page highlighting the observed elements.
 
