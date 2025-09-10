@@ -5,6 +5,7 @@ from typing import Any, Union, get_args, get_origin
 from pydantic import AnyUrl, BaseModel, Field, HttpUrl, create_model
 from pydantic.fields import FieldInfo
 
+from stagehand import StagehandPage
 from stagehand.types.a11y import AccessibilityNode
 
 
@@ -109,7 +110,7 @@ def format_simplified_tree(node: AccessibilityNode, level: int = 0) -> str:
     return result
 
 
-async def draw_observe_overlay(page, elements):
+async def draw_observe_overlay(page: StagehandPage, elements: list[dict]):
     """
     Draw an overlay on the page highlighting the observed elements.
 
