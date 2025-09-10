@@ -1,13 +1,14 @@
 import inspect
 import os
-from typing import Any, Union, get_args, get_origin
+from typing import Any, Union, get_args, get_origin, TYPE_CHECKING
 
 from pydantic import AnyUrl, BaseModel, Field, HttpUrl, create_model
 from pydantic.fields import FieldInfo
 
-from stagehand import StagehandPage
 from stagehand.types.a11y import AccessibilityNode
 
+if TYPE_CHECKING:
+    from stagehand import StagehandPage
 
 def snake_to_camel(snake_str: str) -> str:
     """
