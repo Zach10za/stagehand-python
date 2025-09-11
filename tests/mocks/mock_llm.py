@@ -24,6 +24,8 @@ class MockLLMResponse:
         usage_data = usage or {"prompt_tokens": 100, "completion_tokens": 50}
         self.usage.prompt_tokens = usage_data.get("prompt_tokens", 100)
         self.usage.completion_tokens = usage_data.get("completion_tokens", 50)
+        self.usage.prompt_tokens_details = MagicMock(cached_tokens=10)
+        self.usage.completion_tokens_details = MagicMock(reasoning_tokens=20)
         self.usage.total_tokens = self.usage.prompt_tokens + self.usage.completion_tokens
         
         # Create choices structure for compatibility with different LLM clients
@@ -43,6 +45,12 @@ class MockLLMResponse:
             "usage": {
                 "prompt_tokens": self.usage.prompt_tokens,
                 "completion_tokens": self.usage.completion_tokens,
+                "prompt_tokens_details": {
+                    "cached_tokens": self.usage.prompt_tokens_details.cached_tokens,
+                },
+                "completion_tokens_details": {
+                    "reasoning_tokens": self.usage.completion_tokens_details.reasoning_tokens,
+                },
                 "total_tokens": self.usage.total_tokens
             }
         }
@@ -250,11 +258,15 @@ class MockLLMClient:
         """Get aggregated usage statistics"""
         total_prompt_tokens = self.call_count * 100  # Mock 100 tokens per call
         total_completion_tokens = self.call_count * 50  # Mock 50 tokens per response
+        total_cached_tokens = self.call_count * 10  # Mock 10 cached tokens per call
+        total_reasoning_tokens = self.call_count * 20  # Mock 20 reasoning tokens per call
         
         return {
             "total_calls": self.call_count,
             "total_prompt_tokens": total_prompt_tokens,
             "total_completion_tokens": total_completion_tokens,
+            "total_cached_tokens": total_cached_tokens,
+            "total_reasoning_tokens": total_reasoning_tokens,
             "total_tokens": total_prompt_tokens + total_completion_tokens
         }
     

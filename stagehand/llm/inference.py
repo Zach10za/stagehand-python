@@ -78,6 +78,16 @@ def observe(
         # Extract token counts
         prompt_tokens = response.usage.prompt_tokens
         completion_tokens = response.usage.completion_tokens
+        
+        # Cached tokens
+        cached_tokens = 0
+        if response.usage.prompt_tokens_details:
+            cached_tokens = response.usage.prompt_tokens_details.cached_tokens
+
+        # Reasoning tokens
+        reasoning_tokens = 0
+        if response.usage.completion_tokens_details:
+            reasoning_tokens = response.usage.completion_tokens_details.reasoning_tokens
 
         # Parse the response
         content = response.choices[0].message.content
@@ -88,6 +98,8 @@ def observe(
                 "content": content,
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
+                "cached_tokens": cached_tokens,
+                "reasoning_tokens": reasoning_tokens,
                 "inference_time_ms": inference_time_ms,
             },
         )
@@ -107,6 +119,8 @@ def observe(
             "elements": elements,
             "prompt_tokens": prompt_tokens,
             "completion_tokens": completion_tokens,
+            "cached_tokens": cached_tokens,
+            "reasoning_tokens": reasoning_tokens,
             "inference_time_ms": inference_time_ms,
         }
 
@@ -119,6 +133,8 @@ def observe(
             "elements": [],
             "prompt_tokens": 0,
             "completion_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
             "inference_time_ms": int((time.time() - start_time) * 1000),
         }
 
@@ -190,6 +206,16 @@ def extract(
         # Extract token counts
         prompt_tokens = extract_response.usage.prompt_tokens
         completion_tokens = extract_response.usage.completion_tokens
+        
+        # Cached tokens
+        cached_tokens = 0
+        if extract_response.usage.prompt_tokens_details:
+            cached_tokens = extract_response.usage.prompt_tokens_details.cached_tokens
+
+        # Reasoning tokens
+        reasoning_tokens = 0
+        if extract_response.usage.completion_tokens_details:
+            reasoning_tokens = extract_response.usage.completion_tokens_details.reasoning_tokens
 
         # Parse the response
         extract_content = extract_response.choices[0].message.content
@@ -210,6 +236,8 @@ def extract(
         extracted_data = {}
         prompt_tokens = 0
         completion_tokens = 0
+        cached_tokens = 0
+        reasoning_tokens = 0
         extract_time_ms = int((time.time() - start_time) * 1000)
 
     # Generate metadata about the extraction
@@ -254,6 +282,17 @@ def extract(
         # Get token usage for metadata
         metadata_prompt_tokens = metadata_response.usage.prompt_tokens
         metadata_completion_tokens = metadata_response.usage.completion_tokens
+
+        # Cached tokens
+        metadata_cached_tokens = 0
+        if metadata_response.usage.prompt_tokens_details:
+            metadata_cached_tokens = metadata_response.usage.prompt_tokens_details.cached_tokens
+
+        # Reasoning tokens
+        metadata_reasoning_tokens = 0
+        if metadata_response.usage.completion_tokens_details:
+            metadata_reasoning_tokens = metadata_response.usage.completion_tokens_details.reasoning_tokens
+
     except Exception as e:
         logger.error(f"Error in metadata inference: {str(e)}")
 
@@ -261,11 +300,15 @@ def extract(
         metadata = {"completed": False, "progress": "Metadata generation failed"}
         metadata_prompt_tokens = 0
         metadata_completion_tokens = 0
+        metadata_cached_tokens = 0
+        metadata_reasoning_tokens = 0
         metadata_time_ms = 0
 
     # Calculate total tokens and time
     total_prompt_tokens = prompt_tokens + metadata_prompt_tokens
     total_completion_tokens = completion_tokens + metadata_completion_tokens
+    total_cached_tokens = cached_tokens + metadata_cached_tokens
+    total_reasoning_tokens = reasoning_tokens + metadata_reasoning_tokens
     total_inference_time_ms = extract_time_ms + metadata_time_ms
 
     # Create the final result
@@ -274,6 +317,8 @@ def extract(
         "metadata": metadata,
         "prompt_tokens": total_prompt_tokens,
         "completion_tokens": total_completion_tokens,
+        "cached_tokens": total_cached_tokens,
+        "reasoning_tokens": total_reasoning_tokens,
         "inference_time_ms": total_inference_time_ms,
     }
 
@@ -283,6 +328,8 @@ def extract(
             "metadata": metadata,
             "prompt_tokens": total_prompt_tokens,
             "completion_tokens": total_completion_tokens,
+            "cached_tokens": total_cached_tokens,
+            "reasoning_tokens": total_reasoning_tokens,
             "inference_time_ms": total_inference_time_ms,
         },
     )

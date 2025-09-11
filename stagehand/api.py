@@ -255,29 +255,41 @@ async def _get_replay_metrics(self):
                 if token_usage:
                     input_tokens = token_usage.get("inputTokens", 0)
                     output_tokens = token_usage.get("outputTokens", 0)
+                    cached_tokens = token_usage.get("cachedTokens", 0)
+                    reasoning_tokens = token_usage.get("reasoningTokens", 0)
                     time_ms = token_usage.get("timeMs", 0)
 
                     # Map method to metrics fields
                     if method == "act":
                         metrics.act_prompt_tokens += input_tokens
                         metrics.act_completion_tokens += output_tokens
+                        metrics.act_cached_tokens += cached_tokens
+                        metrics.act_reasoning_tokens += reasoning_tokens
                         metrics.act_inference_time_ms += time_ms
                     elif method == "extract":
                         metrics.extract_prompt_tokens += input_tokens
                         metrics.extract_completion_tokens += output_tokens
+                        metrics.extract_cached_tokens += cached_tokens
+                        metrics.extract_reasoning_tokens += reasoning_tokens
                         metrics.extract_inference_time_ms += time_ms
                     elif method == "observe":
                         metrics.observe_prompt_tokens += input_tokens
                         metrics.observe_completion_tokens += output_tokens
+                        metrics.observe_cached_tokens += cached_tokens
+                        metrics.observe_reasoning_tokens += reasoning_tokens
                         metrics.observe_inference_time_ms += time_ms
                     elif method == "agent":
                         metrics.agent_prompt_tokens += input_tokens
                         metrics.agent_completion_tokens += output_tokens
+                        metrics.agent_cached_tokens += cached_tokens
+                        metrics.agent_reasoning_tokens += reasoning_tokens
                         metrics.agent_inference_time_ms += time_ms
 
                     # Always update totals for any method with token usage
                     metrics.total_prompt_tokens += input_tokens
                     metrics.total_completion_tokens += output_tokens
+                    metrics.total_cached_tokens += cached_tokens
+                    metrics.total_reasoning_tokens += reasoning_tokens
                     metrics.total_inference_time_ms += time_ms
 
         return metrics
