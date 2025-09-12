@@ -82,12 +82,12 @@ def observe(
         # Cached tokens
         cached_tokens = 0
         if response.usage.prompt_tokens_details:
-            cached_tokens = response.usage.prompt_tokens_details.cached_tokens
+            cached_tokens = response.usage.prompt_tokens_details.cached_tokens or 0
 
         # Reasoning tokens
         reasoning_tokens = 0
         if response.usage.completion_tokens_details:
-            reasoning_tokens = response.usage.completion_tokens_details.reasoning_tokens
+            reasoning_tokens = response.usage.completion_tokens_details.reasoning_tokens or 0
 
         # Parse the response
         content = response.choices[0].message.content
@@ -210,12 +210,12 @@ def extract(
         # Cached tokens
         cached_tokens = 0
         if extract_response.usage.prompt_tokens_details:
-            cached_tokens = extract_response.usage.prompt_tokens_details.cached_tokens
+            cached_tokens = extract_response.usage.prompt_tokens_details.cached_tokens or 0
 
         # Reasoning tokens
         reasoning_tokens = 0
         if extract_response.usage.completion_tokens_details:
-            reasoning_tokens = extract_response.usage.completion_tokens_details.reasoning_tokens
+            reasoning_tokens = extract_response.usage.completion_tokens_details.reasoning_tokens or 0
 
         # Parse the response
         extract_content = extract_response.choices[0].message.content
@@ -286,12 +286,12 @@ def extract(
         # Cached tokens
         metadata_cached_tokens = 0
         if metadata_response.usage.prompt_tokens_details:
-            metadata_cached_tokens = metadata_response.usage.prompt_tokens_details.cached_tokens
+            metadata_cached_tokens = metadata_response.usage.prompt_tokens_details.cached_tokens or 0
 
         # Reasoning tokens
         metadata_reasoning_tokens = 0
         if metadata_response.usage.completion_tokens_details:
-            metadata_reasoning_tokens = metadata_response.usage.completion_tokens_details.reasoning_tokens
+            metadata_reasoning_tokens = metadata_response.usage.completion_tokens_details.reasoning_tokens or 0
 
     except Exception as e:
         logger.error(f"Error in metadata inference: {str(e)}")
