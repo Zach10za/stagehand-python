@@ -366,6 +366,8 @@ class Stagehand:
         prompt_tokens: int,
         completion_tokens: int,
         inference_time_ms: int,
+        cached_tokens: int = 0,
+        reasoning_tokens: int = 0,
     ):
         """
         Update metrics based on function name and token usage.
@@ -375,27 +377,39 @@ class Stagehand:
             prompt_tokens: Number of prompt tokens used
             completion_tokens: Number of completion tokens used
             inference_time_ms: Time taken for inference in milliseconds
+            cached_tokens: Number of cached tokens used (default 0)
+            reasoning_tokens: Number of reasoning tokens used (default 0)
         """
         if function_name == StagehandFunctionName.ACT:
             self._local_metrics.act_prompt_tokens += prompt_tokens
             self._local_metrics.act_completion_tokens += completion_tokens
+            self._local_metrics.act_cached_tokens += cached_tokens
+            self._local_metrics.act_reasoning_tokens += reasoning_tokens
             self._local_metrics.act_inference_time_ms += inference_time_ms
         elif function_name == StagehandFunctionName.EXTRACT:
             self._local_metrics.extract_prompt_tokens += prompt_tokens
             self._local_metrics.extract_completion_tokens += completion_tokens
+            self._local_metrics.extract_cached_tokens += cached_tokens
+            self._local_metrics.extract_reasoning_tokens += reasoning_tokens
             self._local_metrics.extract_inference_time_ms += inference_time_ms
         elif function_name == StagehandFunctionName.OBSERVE:
             self._local_metrics.observe_prompt_tokens += prompt_tokens
             self._local_metrics.observe_completion_tokens += completion_tokens
+            self._local_metrics.observe_cached_tokens += cached_tokens
+            self._local_metrics.observe_reasoning_tokens += reasoning_tokens
             self._local_metrics.observe_inference_time_ms += inference_time_ms
         elif function_name == StagehandFunctionName.AGENT:
             self._local_metrics.agent_prompt_tokens += prompt_tokens
             self._local_metrics.agent_completion_tokens += completion_tokens
+            self._local_metrics.agent_cached_tokens += cached_tokens
+            self._local_metrics.agent_reasoning_tokens += reasoning_tokens
             self._local_metrics.agent_inference_time_ms += inference_time_ms
 
         # Always update totals
         self._local_metrics.total_prompt_tokens += prompt_tokens
         self._local_metrics.total_completion_tokens += completion_tokens
+        self._local_metrics.total_cached_tokens += cached_tokens
+        self._local_metrics.total_reasoning_tokens += reasoning_tokens
         self._local_metrics.total_inference_time_ms += inference_time_ms
 
     def update_metrics_from_response(
@@ -417,12 +431,19 @@ class Stagehand:
             if hasattr(response, "usage") and response.usage:
                 prompt_tokens = getattr(response.usage, "prompt_tokens", 0)
                 completion_tokens = getattr(response.usage, "completion_tokens", 0)
+                cached_tokens = getattr(response.usage, 'cached_tokens', 0)
+                reasoning_tokens = getattr(response.usage, 'reasoning_tokens', 0)
 
                 # Use provided inference time or calculate from timer
                 time_ms = inference_time_ms or self.get_inference_time_ms()
 
                 self.update_metrics(
-                    function_name, prompt_tokens, completion_tokens, time_ms
+                    function_name=function_name,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    cached_tokens=cached_tokens,
+                    reasoning_tokens=reasoning_tokens,
+                    inference_time_ms=time_ms
                 )
 
                 # Log the usage at debug level
@@ -433,6 +454,8 @@ class Stagehand:
                 self.logger.debug(
                     f"Total metrics: {self._local_metrics.total_prompt_tokens} prompt tokens, "
                     f"{self._local_metrics.total_completion_tokens} completion tokens, "
+                    f"{self._local_metrics.total_cached_tokens} cached tokens, "
+                    f"{self._local_metrics.total_reasoning_tokens} reasoning tokens, "
                     f"{self._local_metrics.total_inference_time_ms}ms"
                 )
             else:
@@ -442,12 +465,19 @@ class Stagehand:
                     usage = hidden_params["usage"]
                     prompt_tokens = usage.get("prompt_tokens", 0)
                     completion_tokens = usage.get("completion_tokens", 0)
+                    cached_tokens = usage.get("cached_tokens", 0)
+                    reasoning_tokens = usage.get("reasoning_tokens", 0)
 
                     # Use provided inference time or calculate from timer
                     time_ms = inference_time_ms or self.get_inference_time_ms()
 
                     self.update_metrics(
-                        function_name, prompt_tokens, completion_tokens, time_ms
+                        function_name=function_name,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        cached_tokens=cached_tokens,
+                        reasoning_tokens=reasoning_tokens,
+                        inference_time_ms=time_ms
                     )
 
                     # Log the usage at debug level

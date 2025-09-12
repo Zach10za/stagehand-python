@@ -18,22 +18,32 @@ class StagehandMetrics:
 
     act_prompt_tokens: int = 0
     act_completion_tokens: int = 0
+    act_cached_tokens: int = 0
+    act_reasoning_tokens: int = 0
     act_inference_time_ms: int = 0
 
     extract_prompt_tokens: int = 0
     extract_completion_tokens: int = 0
+    extract_cached_tokens: int = 0
+    extract_reasoning_tokens: int = 0
     extract_inference_time_ms: int = 0
 
     observe_prompt_tokens: int = 0
     observe_completion_tokens: int = 0
+    observe_cached_tokens: int = 0
+    observe_reasoning_tokens: int = 0
     observe_inference_time_ms: int = 0
 
     agent_prompt_tokens: int = 0
     agent_completion_tokens: int = 0
+    agent_cached_tokens: int = 0
+    agent_reasoning_tokens: int = 0
     agent_inference_time_ms: int = 0
 
     total_prompt_tokens: int = 0
     total_completion_tokens: int = 0
+    total_cached_tokens: int = 0
+    total_reasoning_tokens: int = 0
     total_inference_time_ms: int = 0
 
 

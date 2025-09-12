@@ -118,14 +118,18 @@ class ExtractHandler:
         # Extract metrics from response and update them directly
         prompt_tokens = extraction_response.get("prompt_tokens", 0)
         completion_tokens = extraction_response.get("completion_tokens", 0)
+        cached_tokens = extraction_response.get("cached_tokens", 0)
+        reasoning_tokens = extraction_response.get("reasoning_tokens", 0)
         inference_time_ms = extraction_response.get("inference_time_ms", 0)
 
         # Update metrics directly using the Stagehand client
         self.stagehand.update_metrics(
-            StagehandFunctionName.EXTRACT,
-            prompt_tokens,
-            completion_tokens,
-            inference_time_ms,
+            function_name=StagehandFunctionName.EXTRACT,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            cached_tokens=cached_tokens,
+            reasoning_tokens=reasoning_tokens,
+            inference_time_ms=inference_time_ms,
         )
 
         # Process extraction response
